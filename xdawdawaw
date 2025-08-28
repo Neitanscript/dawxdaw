@@ -1,0 +1,145 @@
+--// Pet Dupe Visual Script (UI + Clone) //--
+-- Made By FeitansxOnTop --
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- Main GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "PetDupeGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 280, 0, 180)
+frame.Position = UDim2.new(0.3, 0, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 15)
+corner.Parent = frame
+
+-- Drop Shadow
+local shadow = Instance.new("ImageLabel")
+shadow.Size = UDim2.new(1, 20, 1, 20)
+shadow.Position = UDim2.new(0, -10, 0, -10)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://1316045217"
+shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+shadow.ImageTransparency = 0.5
+shadow.ZIndex = 0
+shadow.Parent = frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Text = "🐾 Pet Dupe 🐾"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(0, 255, 150)
+title.Parent = frame
+
+-- Bar (shows holding item/pet)
+local holdingBar = Instance.new("TextBox")
+holdingBar.Size = UDim2.new(0.8, 0, 0, 30)
+holdingBar.Position = UDim2.new(0.1, 0, 0.25, 0)
+holdingBar.Text = "Currently Holding: None"
+holdingBar.Font = Enum.Font.Gotham
+holdingBar.TextSize = 14
+holdingBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+holdingBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+holdingBar.ClearTextOnFocus = false
+holdingBar.Parent = frame
+
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(0, 8)
+barCorner.Parent = holdingBar
+
+-- Start Dupe Button
+local dupeButton = Instance.new("TextButton")
+dupeButton.Size = UDim2.new(0.6, 0, 0, 35)
+dupeButton.Position = UDim2.new(0.2, 0, 0.55, 0)
+dupeButton.Text = "▶ Start Dupe"
+dupeButton.Font = Enum.Font.GothamBold
+dupeButton.TextSize = 16
+dupeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+dupeButton.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+dupeButton.Parent = frame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 8)
+btnCorner.Parent = dupeButton
+
+-- Countdown Label
+local countdownLabel = Instance.new("TextLabel")
+countdownLabel.Size = UDim2.new(1, 0, 0, 25)
+countdownLabel.Position = UDim2.new(0, 0, 0.78, 0)
+countdownLabel.BackgroundTransparency = 1
+countdownLabel.Text = ""
+countdownLabel.Font = Enum.Font.Gotham
+countdownLabel.TextSize = 14
+countdownLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+countdownLabel.Parent = frame
+
+-- Credits
+local credits = Instance.new("TextLabel")
+credits.Size = UDim2.new(1, 0, 0, 20)
+credits.Position = UDim2.new(0, 0, 0.88, 0)
+credits.BackgroundTransparency = 1
+credits.Text = "Subscribe To FeitansxOnTop"
+credits.Font = Enum.Font.Gotham
+credits.TextSize = 12
+credits.TextColor3 = Color3.fromRGB(200, 200, 200)
+credits.Parent = frame
+
+-- Function to update Holding Bar
+local function updateHolding()
+	local tool = character:FindFirstChildOfClass("Tool")
+	if tool then
+		holdingBar.Text = "Currently Holding: " .. tool.Name
+	else
+		holdingBar.Text = "Currently Holding: None"
+	end
+end
+
+-- Update when character respawns
+player.CharacterAdded:Connect(function(char)
+	character = char
+	character.ChildAdded:Connect(updateHolding)
+	character.ChildRemoved:Connect(updateHolding)
+end)
+
+-- Listen for tools equipped/unequipped
+character.ChildAdded:Connect(updateHolding)
+character.ChildRemoved:Connect(updateHolding)
+
+-- Initial check
+updateHolding()
+
+-- Dupe Button Logic (Visual Clone After Countdown)
+dupeButton.MouseButton1Click:Connect(function()
+	local tool = character:FindFirstChildOfClass("Tool")
+	if not tool then
+		countdownLabel.Text = "⚠ No item equipped!"
+		return
+	end
+
+	countdownLabel.Text = "Starting..."
+	for i = 100, 0, -1 do
+		countdownLabel.Text = "Countdown: " .. i
+		wait(0.05)
+	end
+
+	-- Clone tool into backpack (visual dupe)
+	local clone = tool:Clone()
+	clone.Parent = player.Backpack
+
+	countdownLabel.Text = "✅ " .. tool.Name .. " cloned!"
+end)
